@@ -1,10 +1,28 @@
 # PAMS Frontend (Pet Adoption Management System)
 
-## Data Flow & Features
+## Features
 
-- **Browse Pets**: View a grid of available pets for adoption.
-- **Advanced Filtering**: Filter pets by species, breed, age, and search by name.
-- **Pet Details**: View detailed information about specific pets.
+### 🐾 Browse Pets
+
+Explore a wide variety of pets available for adoption. The intuitive grid layout allows you to view optimal pet images and essential details like name, breed, and status at a glance.
+
+### 🔍 Advanced Filtering
+
+Find your perfect companion with ease using our advanced filtering options:
+
+- **Species**: Filter by specific species (e.g., Cat, Dog).
+- **Breed**: Narrow down by breed.
+- **Age**: Find pets within a specific age range.
+- **Search**: Quickly find a pet by name using the search bar.
+
+### 📄 Pet Details
+
+Get to know a pet better before adopting. The detailed view provides:
+
+- Comprehensive descriptions.
+- Visuals (photos).
+- Specific attributes (Gender, Age, Location).
+- Adoption request functionality for authenticated users.
 
 ## Getting Started
 

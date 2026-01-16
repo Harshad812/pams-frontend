@@ -23,6 +23,25 @@ export const AGE_OPTIONS = [
   { label: 'Senior (8+ yrs)', value: 'Senior' },
 ];
 
+export const speciesOptions = [
+  { label: 'Select Species', value: '' },
+  { label: 'Dog', value: 'Dog' },
+  { label: 'Cat', value: 'Cat' },
+  { label: 'Bird', value: 'Bird' },
+  { label: 'Other', value: 'Other' },
+];
+
+export const genderOptions = [
+  { label: 'Male', value: 'Male' },
+  { label: 'Female', value: 'Female' },
+];
+
+export const statusOptions = [
+  { label: 'Available', value: 'available' },
+  { label: 'Pending', value: 'pending' },
+  { label: 'Adopted', value: 'adopted' },
+];
+
 export const registerInitialValues = {
   name: '',
   email: '',
@@ -53,4 +72,21 @@ export const loginSchema = Yup.object({
     .email('Invalid email address')
     .required('Email is required'),
   password: Yup.string().required('Password is required'),
+});
+
+export const petValidationSchema = Yup.object({
+  name: Yup.string().required('Name is required'),
+  species: Yup.string().required('Species is required'),
+  breed: Yup.string().required('Breed is required'),
+  age: Yup.number()
+    .required('Age is required')
+    .min(0, 'Age must be a positive number')
+    .max(100, 'Age likely too high'),
+  gender: Yup.string().oneOf(['Male', 'Female']).required('Gender is required'),
+  status: Yup.string()
+    .oneOf(['available', 'pending', 'adopted'])
+    .required('Status is required'),
+  photoUrl: Yup.string().url('Must be a valid URL'),
+  description: Yup.string().required('Description is required'),
+  location: Yup.string().required('Location is required'),
 });

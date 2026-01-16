@@ -1,35 +1,75 @@
-import React from 'react';
+import { type FC } from 'react';
 import { Button } from '../Button';
 
-interface PaginationProps {
-  currentPage: number;
-  totalPages: number;
-  onPageChange: (page: number) => void;
+interface IPaginationProps {
+  page: number;
+  handlePage: (value: number) => void;
+  totalPage: number;
 }
 
-export const Pagination: React.FC<PaginationProps> = ({
-  currentPage,
-  totalPages,
-  onPageChange,
+export const Pagination: FC<IPaginationProps> = ({
+  page,
+  totalPage,
+  handlePage,
 }) => {
+  const handleNext = () => {
+    handlePage(page + 1);
+  };
+
+  const handlePrevious = () => {
+    handlePage(page - 1);
+  };
+
   return (
-    <div className="flex justify-center items-center space-x-4 mt-8">
+    <div className="flex justify-center items-center gap-2 mt-4">
       <Button
-        onClick={() => onPageChange(currentPage - 1)}
-        disabled={currentPage === 1}
+        onClick={handlePrevious}
+        disabled={page === 1}
         variant="outline"
-        className="px-4 py-2"
+        className="px-3"
       >
-        Previous
+        Prev
       </Button>
-      <span className="text-gray-600 font-medium">
-        Page {currentPage} of {totalPages}
-      </span>
+
+      <div className="flex gap-1">
+        {(() => {
+          let pages = [];
+          if (totalPage <= 5) {
+            pages = Array.from({ length: totalPage }, (_, i) => i + 1);
+          } else {
+            let start = page - 2;
+            let end = page + 2;
+            if (start < 1) {
+              start = 1;
+              end = 5;
+            } else if (end > totalPage) {
+              end = totalPage;
+              start = totalPage - 4;
+            }
+            pages = Array.from(
+              { length: end - start + 1 },
+              (_, i) => start + i,
+            );
+          }
+
+          return pages.map((pageNumber) => (
+            <Button
+              key={pageNumber}
+              onClick={() => handlePage(pageNumber)}
+              variant={page === pageNumber ? 'primary' : 'ghost'}
+              className="w-10 h-10 p-0 flex items-center justify-center"
+            >
+              {pageNumber}
+            </Button>
+          ));
+        })()}
+      </div>
+
       <Button
-        onClick={() => onPageChange(currentPage + 1)}
-        disabled={currentPage === totalPages}
+        onClick={handleNext}
+        disabled={page === totalPage}
         variant="outline"
-        className="px-4 py-2"
+        className="px-3"
       >
         Next
       </Button>

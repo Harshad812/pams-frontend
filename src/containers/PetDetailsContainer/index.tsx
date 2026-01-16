@@ -1,38 +1,54 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Button } from '../../components/common/Button';
-import type { Pet } from '../../types';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { PetServices } from '../../services/petServices';
+import { useSelector } from 'react-redux';
+import type { RootState } from '../../store';
+import { LoginRequiredModal } from './components/LoginRequiredModal';
+import { AdoptionRequestModal } from './components/AdoptionRequestModal';
+import { Button } from '../../components';
 
 export const PetDetailsContainer = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [pet, setPet] = useState<Pet | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const { isAuthenticated } = useSelector((state: RootState) => state.auth);
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isAdoptModalOpen, setIsAdoptModalOpen] = useState(false);
 
-  useEffect(() => {
-    // Simulate API fetch
-    // In a real app, use the id to fetch specific pet data
-    setTimeout(() => {
-      // Mock data for demonstration - in real app fetch by ID
-      const mockPet: Pet = {
-        id: id || '1',
-        name: 'Max',
-        breed: 'Golden Retriever',
-        species: 'Dog',
-        age: 2,
-        image:
-          'https://images.unsplash.com/photo-1552053831-71594a27632d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
-        description:
-          'Max is a friendly Golden Retriever who loves to play fetch and go for long walks. He is great with kids and other dogs.',
-        gender: 'Male',
-        location: 'New York, NY',
-      };
-      setPet(mockPet);
-      setLoading(false);
-    }, 500);
-  }, [id]);
+  const petServices = new PetServices();
 
-  if (loading) {
+  const { data: petDetails, isLoading } = useQuery({
+    queryKey: ['pet', id],
+    queryFn: petServices.getPetById,
+  });
+
+  const adoptMutation = useMutation({
+    mutationFn: ({ petId, message }: { petId: string; message: string }) =>
+      petServices.adoptPet(petId, message),
+    onSuccess: () => {
+      setIsAdoptModalOpen(false);
+      alert(`Adoption request for ${petDetails?.pet?.name} sent successfully!`);
+    },
+    onError: () => {
+      alert('Failed to submit adoption request.');
+    },
+  });
+
+  const handleAdoptClick = () => {
+    if (!isAuthenticated) {
+      setIsLoginModalOpen(true);
+    } else {
+      setIsAdoptModalOpen(true);
+    }
+  };
+
+  const handleAdoptionSubmit = (message: string) => {
+    if (id) {
+      adoptMutation.mutate({ petId: id, message });
+    }
+  };
+
+  if (isLoading) {
     return (
       <div className="flex justify-center items-center min-h-screen">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
@@ -40,7 +56,7 @@ export const PetDetailsContainer = () => {
     );
   }
 
-  if (!pet) {
+  if (!petDetails?.pet) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen">
         <h2 className="text-2xl font-bold text-gray-900">Pet not found</h2>
@@ -56,8 +72,8 @@ export const PetDetailsContainer = () => {
       <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
         <div className="relative h-96">
           <img
-            src={pet.image}
-            alt={pet.name}
+            src={petDetails?.pet?.photos}
+            alt={petDetails?.pet?.name}
             className="w-full h-full object-cover"
           />
           <button
@@ -78,19 +94,29 @@ export const PetDetailsContainer = () => {
               />
             </svg>
           </button>
+
+          <div className="absolute top-4 right-4">
+            <span className="inline-flex items-center px-4 py-2 rounded-full text-base capitalize font-medium bg-white ">
+              {petDetails?.pet?.status}
+            </span>
+          </div>
         </div>
 
         <div className="px-6 py-8 sm:p-10">
           <div className="sm:flex sm:items-start justify-between">
             <div>
-              <h1 className="text-4xl font-bold text-gray-900">{pet.name}</h1>
+              <h1 className="text-4xl font-bold text-gray-900">
+                {petDetails?.pet?.name}
+              </h1>
               <p className="mt-2 text-lg text-gray-500">
-                {pet.breed} • {pet.species} • {pet.gender}
+                {petDetails?.pet?.breed} • {petDetails?.pet?.species} •{' '}
+                {petDetails?.pet?.gender}
               </p>
             </div>
             <div className="mt-4 sm:mt-0">
               <span className="inline-flex items-center px-4 py-2 rounded-full text-base font-medium bg-blue-100 text-blue-800">
-                {pet.age} {pet.age === 1 ? 'Year' : 'Years'} Old
+                {petDetails?.pet?.age}{' '}
+                {petDetails?.pet?.age === 1 ? 'Year' : 'Years'} Old
               </span>
             </div>
           </div>
@@ -116,15 +142,15 @@ export const PetDetailsContainer = () => {
                   d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
                 />
               </svg>
-              {pet.location}
+              {petDetails?.pet?.location}
             </div>
-
             <div className="prose max-w-none">
               <h3 className="text-xl font-bold text-gray-900 mb-3">
-                About {pet.name}
+                About {petDetails?.pet?.name}
               </h3>
               <p className="text-gray-600 leading-relaxed text-lg">
-                {pet.description || 'No description available for this pet.'}
+                {petDetails?.pet?.description ||
+                  'No description available for this pet.'}
               </p>
             </div>
           </div>
@@ -133,9 +159,9 @@ export const PetDetailsContainer = () => {
             <Button
               variant="primary"
               className="flex-1 py-3 text-lg"
-              onClick={() => alert('Adoption feature coming soon!')}
+              onClick={handleAdoptClick}
             >
-              Adopt {pet.name}
+              Adopt {petDetails?.pet?.name}
             </Button>
             <Button
               variant="outline"
@@ -147,6 +173,19 @@ export const PetDetailsContainer = () => {
           </div>
         </div>
       </div>
+
+      <LoginRequiredModal
+        isOpen={isLoginModalOpen}
+        onClose={() => setIsLoginModalOpen(false)}
+      />
+
+      <AdoptionRequestModal
+        isOpen={isAdoptModalOpen}
+        onClose={() => setIsAdoptModalOpen(false)}
+        petName={petDetails?.pet?.name || 'Pet'}
+        onSubmit={handleAdoptionSubmit}
+        isSubmitting={adoptMutation.isPending}
+      />
     </div>
   );
 };

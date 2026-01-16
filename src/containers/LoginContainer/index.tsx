@@ -2,11 +2,14 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useFormik } from 'formik';
 import { Button, Card, Input } from '../../components';
-import { loginInitialValues, loginSchema } from '../../utils/constants';
+import { useDispatch } from 'react-redux';
+import { login } from '../../store/slices/authSlice';
 import { AuthService } from '../../services/authServices';
+import { loginInitialValues, loginSchema } from '../../utils/constants';
 
 export const LoginContainer: React.FC = () => {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const authService = new AuthService();
 
@@ -15,7 +18,8 @@ export const LoginContainer: React.FC = () => {
     validationSchema: loginSchema,
     onSubmit: async (values) => {
       try {
-        await authService.login(values);
+        const response = await authService.login(values);
+        dispatch(login({ user: response.user, token: response.token }));
         formik.resetForm();
         navigate('/');
       } catch (error) {

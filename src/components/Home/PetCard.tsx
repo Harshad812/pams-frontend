@@ -15,13 +15,13 @@ export const PetCard: React.FC<PetCardProps> = ({ pet, onClick }) => {
     >
       <div className="relative aspect-square overflow-hidden bg-gray-100">
         <img
-          src={pet.image}
+          src={pet.photos}
           alt={pet.name}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           loading="lazy"
         />
-        <div className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-full text-xs font-semibold text-gray-700">
-          {pet.species}
+        <div className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm capitalize px-2 py-1 rounded-full text-xs font-semibold text-gray-700">
+          {pet.status}
         </div>
       </div>
       <div className="p-4 flex-1 flex flex-col">

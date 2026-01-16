@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Pet, PetFilter } from '../../types';
 import { PetCard, PetFilters } from '../../components/Home';
 import { useQuery } from '@tanstack/react-query';
 import { PetServices } from '../../services/petServices';
 
-import { Loader, NoData } from '../../components/common';
+import { Loader, NoData, Pagination } from '../../components/common';
+import { usePagination } from '../../hooks/usePagination';
 
 const INITIAL_FILTERS: PetFilter = {
   search: '',
@@ -16,23 +17,35 @@ const INITIAL_FILTERS: PetFilter = {
 
 export const HomeContainer = () => {
   const navigate = useNavigate();
+  const [page, setPage] = useState(1);
 
   const [filters, setFilters] = useState<PetFilter>(INITIAL_FILTERS);
 
   const perServices = new PetServices();
 
-  const { data: pets, isLoading } = useQuery({
-    queryKey: ['pets', filters],
-    queryFn: () => perServices.getAllPets(),
+  const limit = 9;
+
+  const { data: petsData, isLoading } = useQuery({
+    queryKey: ['pets', { ...filters, page, limit }],
+    queryFn: perServices.getAllAvailablePets,
   });
 
-  const handleFilterChange = (key: keyof PetFilter, value: string) => {
-    setFilters((prev) => ({ ...prev, [key]: value }));
-    console.log('Filter changed:', key, value);
-  };
+  const { handlePage, totalPage } = usePagination({
+    perPageRecord: limit,
+    totalRecord: petsData?.count || 0,
+    setPage,
+    page,
+  });
+
+  const handleFilterChange = useCallback(
+    (key: keyof PetFilter, value: string) => {
+      setFilters((prev) => ({ ...prev, [key]: value }));
+    },
+    [],
+  );
 
   const handlePetClick = (pet: Pet) => {
-    navigate(`/pets/${pet.id}`);
+    navigate(`/pets/${pet._id}`);
   };
 
   return (
@@ -53,10 +66,10 @@ export const HomeContainer = () => {
           <Loader />
         ) : (
           <>
-            {(pets?.length ?? 0) > 0 ? (
+            {(petsData?.pets?.length ?? 0) > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {pets?.map((pet) => (
-                  <PetCard key={pet.id} pet={pet} onClick={handlePetClick} />
+                {petsData?.pets?.map((pet) => (
+                  <PetCard key={pet._id} pet={pet} onClick={handlePetClick} />
                 ))}
               </div>
             ) : (
@@ -66,13 +79,13 @@ export const HomeContainer = () => {
               />
             )}
 
-            {/* {(pets?.length ?? 0) > 0 && (
+            {(petsData?.pets?.length ?? 0) > 0 && (
               <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={handlePageChange}
+                page={page}
+                handlePage={handlePage}
+                totalPage={totalPage}
               />
-            )} */}
+            )}
           </>
         )}
       </div>
